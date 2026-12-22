@@ -1,0 +1,18 @@
+id: ""
+root: ""
+nodes:
+- metadata:
+    project: "1.21.1"
+    version: "1.21.1"
+  path: "versions/1.21.1"
+  active: true
+- metadata:
+    project: "1.21.4"
+    version: "1.21.4"
+  path: "versions/1.21.4"
+  active: false
+- metadata:
+    project: "1.21.11"
+    version: "1.21.11"
+  path: "versions/1.21.11"
+  active: false
