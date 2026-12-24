@@ -13,6 +13,7 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+          cache: 'gradle'
       - name: Build all Stonecutter versions
         run: chmod +x gradlew && ./gradlew build
       - name: Upload built JARs
