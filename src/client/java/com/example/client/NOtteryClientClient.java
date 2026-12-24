@@ -4,6 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
@@ -42,13 +46,13 @@ public class NOtteryClientClient implements ClientModInitializer {
 	public static boolean toggleSprint = true, toggleSneak = false, freelookEnabled = true, fullbright = false, noHurtCam = true, customCrosshair = true, lowFire = true, isZooming = false, isFreelooking = false;
 	public static int zoomFov = 30, themeIndex = 0;
 	public static float freelookYaw = 0.0f, freelookPitch = 0.0f;
-	public static boolean hudWatermark = true, hudFpsPing = true, hudCps = true, hudCoords = true, hudKeystrokes = true, hudArmor = true, hudTarget = true, hudPotions = true, hudReach = true;
+	public static boolean hudWatermark = true, hudFpsPing = true, hudCps = true, hudCoords = true, hudKeystrokes = true, hudArmor = true, hudTarget = true, hudPotions = true, hudReach = true, hudCombo = true, autoGg = true, hitParticles = true;
 	public static boolean cosmeticHalo = true, cosmeticWings = false, cosmeticCape = true;
-	public static double lastReach = 0.0;
+	public static double lastReach = 0.0; public static int comboCount = 0; public static long lastComboTime = 0, lastGgTime = 0;
 	public static long lastReachTime = 0;
-	public static int[] hudX = new int[]{ 8, 8, 8, 8, 8, 8, 220, 8, 220 };
-	public static int[] hudY = new int[]{ 8, 26, 44, 62, 84, 158, 12, 245, 56 };
-	public static float[] hudScale = new float[]{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+	public static int[] hudX = new int[]{ 8, 8, 8, 8, 8, 8, 220, 8, 220, 220 };
+	public static int[] hudY = new int[]{ 8, 26, 44, 62, 84, 158, 12, 245, 56, 74 };
+	public static float[] hudScale = new float[]{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 
 	private static boolean syncedInitialOptions = false, wasZooming = false, wasLeftDown = false, wasRightDown = false;
 	private static int savedFov = 70;
@@ -100,13 +104,13 @@ public class NOtteryClientClient implements ClientModInitializer {
 		freelookKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.nottery.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, cat));
 		//?}
 
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+		AttackEntityCallback.EVENT.register((pl, w, h, ent, hr) -> { if (w.isClientSide() && pl == Minecraft.getInstance().player) { long n = System.currentTimeMillis(); if (n - lastComboTime >= 4000) comboCount = 0; comboCount++; lastComboTime = n; if (hitParticles) w.addParticle(ParticleTypes.ENCHANTED_HIT, ent.getX(), ent.getY() + 1.0, ent.getZ(), 0.0, 0.2, 0.0); } return InteractionResult.PASS; }); ClientReceiveMessageEvents.GAME.register((msg, ov) -> { if (!autoGg || ov) return; Minecraft mc = Minecraft.getInstance(); if (mc.player == null || mc.getConnection() == null) return; String t = msg.getString().toLowerCase(); long n = System.currentTimeMillis(); if (n - lastGgTime >= 5000 && (t.contains("1st killer") || t.contains("victory!") || t.contains("you won") || t.contains("winner:") || t.contains("game over"))) { lastGgTime = n; mc.getConnection().sendChat("gg"); } }); ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (client.options != null && !syncedInitialOptions) {
 				client.options.toggleSprint().set(toggleSprint);
 				client.options.toggleCrouch().set(toggleSneak);
 				syncedInitialOptions = true;
 			}
-			if (client.player == null) return;
+			if (client.player == null) return; if (client.player.hurtTime != 0 || System.currentTimeMillis() - lastComboTime >= 4000) comboCount = 0;
 			while (menuKey.consumeClick()) client.setScreen(new NotteryMenuScreen());
 			toggleSprint = client.options.toggleSprint().get();
 			toggleSneak = client.options.toggleCrouch().get();
@@ -280,7 +284,7 @@ public class NOtteryClientClient implements ClientModInitializer {
 			p.setProperty("lowFire", String.valueOf(lowFire)); p.setProperty("themeIndex", String.valueOf(themeIndex)); p.setProperty("hudWatermark", String.valueOf(hudWatermark));
 			p.setProperty("hudFpsPing", String.valueOf(hudFpsPing)); p.setProperty("hudCps", String.valueOf(hudCps)); p.setProperty("hudCoords", String.valueOf(hudCoords));
 			p.setProperty("hudKeystrokes", String.valueOf(hudKeystrokes)); p.setProperty("hudArmor", String.valueOf(hudArmor)); p.setProperty("hudTarget", String.valueOf(hudTarget));
-			p.setProperty("hudPotions", String.valueOf(hudPotions)); p.setProperty("hudReach", String.valueOf(hudReach)); p.setProperty("cosmeticHalo", String.valueOf(cosmeticHalo));
+			p.setProperty("hudPotions", String.valueOf(hudPotions)); p.setProperty("hudReach", String.valueOf(hudReach)); p.setProperty("hudCombo", String.valueOf(hudCombo)); p.setProperty("autoGg", String.valueOf(autoGg)); p.setProperty("hitParticles", String.valueOf(hitParticles)); p.setProperty("cosmeticHalo", String.valueOf(cosmeticHalo));
 			p.setProperty("cosmeticWings", String.valueOf(cosmeticWings)); p.setProperty("cosmeticCape", String.valueOf(cosmeticCape));
 			for (int i = 0; i < hudX.length; i++) { p.setProperty("hudX_" + i, String.valueOf(hudX[i])); p.setProperty("hudY_" + i, String.valueOf(hudY[i])); p.setProperty("hudScale_" + i, String.valueOf(hudScale[i])); }
 			try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) { p.store(out, "Nottery Client Configuration"); }
@@ -299,7 +303,7 @@ public class NOtteryClientClient implements ClientModInitializer {
 			hudCps = Boolean.parseBoolean(p.getProperty("hudCps", "true")); hudCoords = Boolean.parseBoolean(p.getProperty("hudCoords", "true"));
 			hudKeystrokes = Boolean.parseBoolean(p.getProperty("hudKeystrokes", "true")); hudArmor = Boolean.parseBoolean(p.getProperty("hudArmor", "true"));
 			hudTarget = Boolean.parseBoolean(p.getProperty("hudTarget", "true")); hudPotions = Boolean.parseBoolean(p.getProperty("hudPotions", "true"));
-hudReach = Boolean.parseBoolean(p.getProperty("hudReach", "true")); cosmeticHalo = Boolean.parseBoolean(p.getProperty("cosmeticHalo", "true"));
+hudReach = Boolean.parseBoolean(p.getProperty("hudReach", "true")); hudCombo = Boolean.parseBoolean(p.getProperty("hudCombo", "true")); autoGg = Boolean.parseBoolean(p.getProperty("autoGg", "true")); hitParticles = Boolean.parseBoolean(p.getProperty("hitParticles", "true")); cosmeticHalo = Boolean.parseBoolean(p.getProperty("cosmeticHalo", "true"));
 cosmeticWings = Boolean.parseBoolean(p.getProperty("cosmeticWings", "false")); cosmeticCape = Boolean.parseBoolean(p.getProperty("cosmeticCape", "true"));
 for (int i = 0; i < hudX.length; i++) { hudX[i] = Integer.parseInt(p.getProperty("hudX_" + i, String.valueOf(hudX[i]))); hudY[i] = Integer.parseInt(p.getProperty("hudY_" + i, String.valueOf(hudY[i]))); hudScale[i] = Float.parseFloat(p.getProperty("hudScale_" + i, "1.0")); }
 } catch (Exception ignored) {}

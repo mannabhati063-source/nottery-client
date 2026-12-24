@@ -24,7 +24,7 @@ public class NotteryMenuScreen extends Screen {
 		"Watermark",     "FPS & Ping",   "CPS Counter",
 		"Coordinates",   "Keystrokes",   "Armor HUD",
 		"Target HUD",    "Potion Timers","Reach Display",
-		"Glowing Halo",  "Crimson Wings","Nottery Cape"
+		"Glowing Halo",  "Crimson Wings","Nottery Cape", "Combo HUD", "AutoGG", "Hit Particles"
 	};
 
 	// Category: 1=MOVEMENT, 2=PVP & VIS, 3=HUD, 4=COSMETICS
@@ -34,7 +34,7 @@ public class NotteryMenuScreen extends Screen {
 		3, 3, 3,
 		3, 3, 3,
 		2, 3, 3,
-		4, 4, 4
+		4, 4, 4, 3, 2, 2
 	};
 
 	private final float[] cardHoverAnim = new float[NAMES.length];
@@ -77,7 +77,7 @@ public class NotteryMenuScreen extends Screen {
 			case 11 -> NOtteryClientClient.hudArmor;
 			case 12 -> NOtteryClientClient.hudTarget;
 			case 13 -> NOtteryClientClient.hudPotions;
-			case 14 -> NOtteryClientClient.hudReach;
+			case 14 -> NOtteryClientClient.hudReach; case 18 -> NOtteryClientClient.hudCombo; case 19 -> NOtteryClientClient.autoGg; case 20 -> NOtteryClientClient.hitParticles;
 			case 15 -> NOtteryClientClient.cosmeticHalo;
 			case 16 -> NOtteryClientClient.cosmeticWings;
 			case 17 -> NOtteryClientClient.cosmeticCape;
@@ -117,7 +117,7 @@ public class NotteryMenuScreen extends Screen {
 			case 11 -> NOtteryClientClient.hudArmor = !NOtteryClientClient.hudArmor;
 			case 12 -> NOtteryClientClient.hudTarget = !NOtteryClientClient.hudTarget;
 			case 13 -> NOtteryClientClient.hudPotions = !NOtteryClientClient.hudPotions;
-			case 14 -> NOtteryClientClient.hudReach = !NOtteryClientClient.hudReach;
+			case 14 -> NOtteryClientClient.hudReach = !NOtteryClientClient.hudReach; case 18 -> NOtteryClientClient.hudCombo = !NOtteryClientClient.hudCombo; case 19 -> NOtteryClientClient.autoGg = !NOtteryClientClient.autoGg; case 20 -> NOtteryClientClient.hitParticles = !NOtteryClientClient.hitParticles;
 			case 15 -> NOtteryClientClient.cosmeticHalo = !NOtteryClientClient.cosmeticHalo;
 			case 16 -> NOtteryClientClient.cosmeticWings = !NOtteryClientClient.cosmeticWings;
 			case 17 -> NOtteryClientClient.cosmeticCape = !NOtteryClientClient.cosmeticCape;
@@ -272,8 +272,8 @@ public class NotteryMenuScreen extends Screen {
 
 			int resetY = winY + winH - 25;
 			if (mx >= winX + 8 && mx <= winX + sideW - 8 && my >= resetY && my <= resetY + 18) {
-				int[] defX = new int[]{ 8, 8, 8, 8, 8, 8, 220, 8, 220 };
-				int[] defY = new int[]{ 8, 26, 44, 62, 84, 158, 12, 245, 56 };
+				int[] defX = new int[]{ 8, 8, 8, 8, 8, 8, 220, 8, 220, 220 };
+				int[] defY = new int[]{ 8, 26, 44, 62, 84, 158, 12, 245, 56, 74 };
 				System.arraycopy(defX, 0, NOtteryClientClient.hudX, 0, 9);
 				System.arraycopy(defY, 0, NOtteryClientClient.hudY, 0, 9);
 				Arrays.fill(NOtteryClientClient.hudScale, 1.0f);
